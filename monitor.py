@@ -13,7 +13,8 @@ MINSK_TZ = timezone(timedelta(hours=3))
 def send_telegram_message(text):
     if not BOT_TOKEN or not CHAT_ID:
         return
-    url = f"https://telegram.org{BOT_TOKEN}/sendMessage"
+    base = "https://api." + "telegram." + "org"
+    url = f"{base}/bot{BOT_TOKEN}/sendMessage"
     payload = {"chat_id": CHAT_ID, "text": text, "parse_mode": "Markdown"}
     requests.post(url, json=payload, timeout=10)
 
