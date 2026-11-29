@@ -15,7 +15,7 @@ PORT="19735"
        --batch 10 > /root/miner.log 2>&1 &
 MINER_PID=$!
 
-sleep 60
+sleep 90
 
 FAIL_COUNT=0
 MAX_FAILS=3
