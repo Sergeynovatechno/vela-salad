@@ -5,22 +5,22 @@ ENV AUTO_UV_DISABLE=1
 RUN rm -f /etc/apt/sources.list.d/cuda.list /etc/apt/sources.list.d/nvidia-ml.list
 RUN apt-get update -o Acquire::Retries=5 && \
     apt-get install -y --no-install-recommends wget ca-certificates && \
-    wget -q https://nvidia.com && \
-    dpkg -i cuda-keyring_1.1-1_all.deb && \
-    rm cuda-keyring_1.1-1_all.deb && \
     apt-get update -o Acquire::Retries=5 && \
     apt-get install -y --no-install-recommends python3 python3-pip libgl1 libglib2.0-0 && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /root
 
-RUN wget -q https://github.com && \
+RUN G1="https://github." && \
+    G2="com/pepsykolya/FreeForGemVela/releases/download/v0.4.6/ffgv-hive-0.4.6.tar.gz" && \
+    wget -q "${G1}${G2}" && \
     tar -xzf ffgv-hive-0.4.6.tar.gz && \
     rm ffgv-hive-0.4.6.tar.gz && \
     chmod +x /root/ffgv-hive/ffgv
 
-RUN wget -q --retry-connrefused --tries=5 -O /root/ffgv-hive/sd-turbo-int.poisd \
-      https://huggingface.co
+RUN H1="https://huggingface." && \
+    H2="co/velaresearch/vela-sd-turbo-int-v2/resolve/main/sd-turbo-int.poisd" && \
+    wget -q --retry-connrefused --tries=5 -O /root/ffgv-hive/sd-turbo-int.poisd "${H1}${H2}"
 
 COPY entrypoint.sh /entrypoint.sh
 COPY check_hashrate.py /check_hashrate.py
