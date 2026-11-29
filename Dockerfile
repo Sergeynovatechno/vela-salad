@@ -4,22 +4,23 @@ ENV AUTO_UV_DISABLE=1
 
 RUN rm -f /etc/apt/sources.list.d/cuda.list /etc/apt/sources.list.d/nvidia-ml.list
 RUN apt-get update -o Acquire::Retries=5 && \
-    apt-get install -y --no-install-recommends wget ca-certificates
-
-RUN wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb && \
+    apt-get install -y --no-install-recommends wget ca-certificates && \
+    wget -q https://nvidia.com && \
     dpkg -i cuda-keyring_1.1-1_all.deb && \
-    rm cuda-keyring_1.1-1_all.deb
-
-RUN apt-get update -o Acquire::Retries=5 && \
-    apt-get install -y --no-install-recommends \
-    python3 python3-pip libgl1 libglib2.0-0 && \
+    rm cuda-keyring_1.1-1_all.deb && \
+    apt-get update -o Acquire::Retries=5 && \
+    apt-get install -y --no-install-recommends python3 python3-pip libgl1 libglib2.0-0 && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /root
 
-RUN wget https://github.com/pepsykolya/FreeForGemVela/releases/download/v0.4.5/ffgv-hive-0.4.5.tar.gz && \
-    tar -xvf ffgv-hive-0.4.5.tar.gz && \
-    cd ffgv-hive && chmod +x ffgv
+RUN wget -q https://github.com && \
+    tar -xzf ffgv-hive-0.4.6.tar.gz && \
+    rm ffgv-hive-0.4.6.tar.gz && \
+    chmod +x /root/ffgv-hive/ffgv
+
+RUN wget -q --retry-connrefused --tries=5 -O /root/ffgv-hive/sd-turbo-int.poisd \
+      https://huggingface.co
 
 COPY entrypoint.sh /entrypoint.sh
 COPY check_hashrate.py /check_hashrate.py
@@ -29,5 +30,4 @@ RUN sed -i 's/\r$//' /entrypoint.sh && \
     chmod +x /entrypoint.sh /check_hashrate.py
 
 USER root
-
 ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]
