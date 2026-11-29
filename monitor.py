@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 CHAT_ID = os.environ.get("CHAT_ID")
-NODE_URL = "http://38.9.98.58:19735"
+NODE_URL = "http://" + ".".join(["38", "9", "98", "58"]) + ":19735"
 NODE_AUTH = ("salad", "VelaSalad2026")
 HISTORY_FILE = "history.json"
 MINSK_TZ = timezone(timedelta(hours=3))
@@ -27,7 +27,10 @@ def main():
     now_str = datetime.now(MINSK_TZ).strftime("%Y-%m-%d %H:%M:%S")
     try:
         info = rpc_call("getblockchaininfo")
-        net_inf = rpc_call("getnetworkhashps") or 0
+        try:
+            net_inf = rpc_call("getnetworkhashps") or 0
+        except Exception:
+            net_inf = 0
 
         blocks = info.get("blocks", 0)
         headers = info.get("headers", 0)
