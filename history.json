@@ -790,5 +790,20 @@
         "timestamp": "2026-11-29T00:07:53.991324+03:00",
         "hour": 0,
         "day": "Sunday"
+    },
+    {
+        "my_hashrate": 0.0,
+        "my_workers": 0,
+        "my_balance": 410.5748100748,
+        "my_unconfirmed": 0.0,
+        "my_round_share": 0.0,
+        "my_round_credit": 0.0,
+        "pool_hashrate": 2138.19112628,
+        "pool_workers": 32,
+        "network_diff": 4.4122,
+        "network_hashrate": 13924.71289559,
+        "timestamp": "2026-11-29T05:22:33.710937+03:00",
+        "hour": 5,
+        "day": "Sunday"
     }
 ]
