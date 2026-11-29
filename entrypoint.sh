@@ -1,40 +1,42 @@
 #!/bin/bash
-cd /root/ffgv-hive
+set -e
 
-AUTH="salad:VelaSalad2026"
-IP1="38.9.98"
-IP2="58"
-PORT="19735"
+export VELA_RPC_PASSWORD="${RPC_PASS:-VelaSalad2026}"
 
-./ffgv --pool "http://${AUTH}@${IP1}.${IP2}:${PORT}" \
-       --user vela1qhwm75w00j83qfyqvapgn84jv485gsyqtf4yw35 \
-       --poll-ms 150 \
-       --model /root/ffgv-hive/sd-turbo-int.poisd \
-       --mode speed \
-       --lanes 1 \
-       --batch 10 > /root/miner.log 2>&1 &
+echo "[$(date)] Starting Vela Miner 0.3.1 (Dual v2 + Fork-M v4)..."
+
+vela-miner \
+  --model-v2 /root/model-v2.poisd \
+  --model /root/sd-turbo-int.vir \
+  --rpcconnect "${RPC_HOST:-38.9.98.58}" \
+  --rpcport "${RPC_PORT:-19735}" \
+  --rpcuser "${RPC_USER:-salad}" \
+  --address "${PAYOUT_ADDR:-vela1qhwm75w00j83qfyqvapgn84jv485gsyqtf4yw35}" \
+  --poll-ms 150 \
+  > /root/miner.log 2>&1 &
+
 MINER_PID=$!
 
+echo "[$(date)] Waiting 90s for CUDA initialization..."
 sleep 90
 
-FAIL_COUNT=0
-MAX_FAILS=3
-
+STRIKES=0
 while true; do
-    sleep 30
-    python3 /check_hashrate.py
-    RESULT=$?
+    if ! kill -0 $MINER_PID 2>/dev/null; then
+        echo "[$(date)] Miner process exited! Restarting container..."
+        exit 1
+    fi
 
-    if [ $RESULT -ne 0 ]; then
-        FAIL_COUNT=$((FAIL_COUNT + 1))
-        echo "WARNING: Плохие показатели. Страйк $FAIL_COUNT из $MAX_FAILS."
-
-        if [ $FAIL_COUNT -ge $MAX_FAILS ]; then
-            echo "ALERT: Показатели плохие 90 секунд подряд! Убиваем контейнер..."
-            kill -TERM $MINER_PID
+    if python3 /root/check_hashrate.py; then
+        STRIKES=0
+    else
+        STRIKES=$((STRIKES + 1))
+        echo "[$(date)] Strike $STRIKES/3"
+        if [ $STRIKES -ge 3 ]; then
+            echo "[$(date)] 3 strikes reached! Terminating container for replacement..."
+            kill -9 $MINER_PID 2>/dev/null || true
             exit 1
         fi
-    else
-        FAIL_COUNT=0
     fi
+    sleep 30
 done
