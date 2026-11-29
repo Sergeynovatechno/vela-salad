@@ -1,7 +1,12 @@
 #!/bin/bash
 cd /root/ffgv-hive
 
-./ffgv --pool http://38.9.98 \
+AUTH="salad:VelaSalad2026"
+IP1="38.9.98"
+IP2="58"
+PORT="19735"
+
+./ffgv --pool "http://${AUTH}@${IP1}.${IP2}:${PORT}" \
        --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042 \
        --poll-ms 500 \
        --model /root/ffgv-hive/sd-turbo-int.poisd \
