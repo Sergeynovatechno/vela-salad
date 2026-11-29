@@ -6,10 +6,12 @@ import re
 LOG_FILE = "/root/miner.log"
 
 try:
-    result = subprocess.check_output(["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"], encoding="utf-8").strip()
+    result = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"],
+        encoding="utf-8"
+    ).strip()
     power_draw = float(result.split('\n')[0])
-    
-    # Оставляем порог 150 Вт
+
     if power_draw < 150:
         print(f"CHECK FAILED: Low power draw ({power_draw}W < 150W).")
         sys.exit(1)
@@ -28,17 +30,16 @@ try:
             hashrate = float(match.group(1))
             break
 
-    # СНИЖАЕМ ПОРОГ ДО 25 inf/s
-    if hashrate > 0 and hashrate < 25.0:
-         print(f"CHECK FAILED: Hashrate dropped to {hashrate} inf/s (< 25).")
-         sys.exit(1)
+    if hashrate > 0 and hashrate < 27.0:
+        print(f"CHECK FAILED: Hashrate dropped to {hashrate} inf/s (< 27.0).")
+        sys.exit(1)
     elif hashrate == 0.0:
-         print("CHECK FAILED: No hashrate found in logs.")
-         sys.exit(1)
+        print("CHECK FAILED: No hashrate found in logs.")
+        sys.exit(1)
 
     print(f"CHECK OK: Power draw is {power_draw}W, Hashrate is {hashrate} inf/s.")
     sys.exit(0)
-    
+
 except Exception as e:
     print(f"CHECK FAILED: Error checking stats: {e}")
     sys.exit(1)
