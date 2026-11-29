@@ -25,6 +25,8 @@ jobs:
         with:
           context: .
           push: true
-          tags: sergeysvolo4/vela-salad:latest
+          tags: |
+            sergeysvolo4/vela-salad:latest
+            sergeysvolo4/vela-salad:v031
           cache-from: type=gha
           cache-to: type=gha,mode=max
