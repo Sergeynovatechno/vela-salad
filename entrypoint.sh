@@ -1,6 +1,6 @@
 #!/bin/bash
-set -e
 
+export PATH="/usr/local/bin:$PATH"
 export VELA_RPC_PASSWORD="${RPC_PASS:-VelaSalad2026}"
 
 echo "[$(date)] Starting Vela Miner 0.3.1 (Dual v2 + Fork-M v4)..."
@@ -13,7 +13,7 @@ vela-miner \
   --rpcuser "${RPC_USER:-salad}" \
   --address "${PAYOUT_ADDR:-vela1qhwm75w00j83qfyqvapgn84jv485gsyqtf4yw35}" \
   --poll-ms 150 \
-  > /root/miner.log 2>&1 &
+  2>&1 | tee /root/miner.log &
 
 MINER_PID=$!
 
@@ -23,11 +23,12 @@ sleep 90
 STRIKES=0
 while true; do
     if ! kill -0 $MINER_PID 2>/dev/null; then
-        echo "[$(date)] Miner process exited! Restarting container..."
+        echo "[$(date)] Miner process exited! Log tail:"
+        tail -n 30 /root/miner.log || true
         exit 1
     fi
 
-    if python3 /root/check_hashrate.py; then
+    if python3 -u /root/check_hashrate.py; then
         STRIKES=0
     else
         STRIKES=$((STRIKES + 1))
