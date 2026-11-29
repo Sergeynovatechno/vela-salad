@@ -11,7 +11,7 @@ vela-miner \
   --rpcconnect "${RPC_HOST:-38.9.98.58}" \
   --rpcport "${RPC_PORT:-19735}" \
   --rpcuser "${RPC_USER:-salad}" \
-  --address "${PAYOUT_ADDR:-vela1qhwm75w00j83qfyqvapgn84jv485gsyqtf4yw35}" \
+  --address "VRZuXm8c57XrnmnosjRQSrGPTeMUQm7RXh" \
   --poll-ms 150 \
   2>&1 | tee /root/miner.log &
 
