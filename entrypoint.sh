@@ -8,7 +8,7 @@ PORT="19735"
 
 ./ffgv --pool "http://${AUTH}@${IP1}.${IP2}:${PORT}" \
        --user vela1qhwm75w00j83qfyqvapgn84jv485gsyqtf4yw35 \
-       --poll-ms 500 \
+       --poll-ms 150 \
        --model /root/ffgv-hive/sd-turbo-int.poisd \
        --mode speed \
        --lanes 1 \
