@@ -26,7 +26,7 @@ def get_min_hashrate(gpu_name):
     if "3080 TI" in gpu_name:
         return 45.0
     if "3060 TI" in gpu_name:
-        return 38.0
+        return 35.0
     if "3070" in gpu_name:
         return 32.0
     return 27.0
