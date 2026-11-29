@@ -3,11 +3,10 @@
 export PATH="/usr/local/bin:$PATH"
 export VELA_RPC_PASSWORD="${RPC_PASS:-VelaSalad2026}"
 
-echo "[$(date)] Starting Vela Miner 0.3.1 (Dual v2 + Fork-M v4)..."
+echo "[$(date)] Starting Vela Miner 0.3.1 (Mainnet v2)..."
 
 stdbuf -oL -eL vela-miner \
   --model-v2 /root/model-v2.poisd \
-  --model /root/sd-turbo-int.vir \
   --rpcconnect "${RPC_HOST:-38.9.98.58}" \
   --rpcport "${RPC_PORT:-19735}" \
   --rpcuser "${RPC_USER:-salad}" \
