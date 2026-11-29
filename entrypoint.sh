@@ -5,7 +5,7 @@ export VELA_RPC_PASSWORD="${RPC_PASS:-VelaSalad2026}"
 
 echo "[$(date)] Starting Vela Miner 0.3.1 (Dual v2 + Fork-M v4)..."
 
-vela-miner \
+stdbuf -oL -eL vela-miner \
   --model-v2 /root/model-v2.poisd \
   --model /root/sd-turbo-int.vir \
   --rpcconnect "${RPC_HOST:-38.9.98.58}" \
@@ -13,12 +13,20 @@ vela-miner \
   --rpcuser "${RPC_USER:-salad}" \
   --address "VRZuXm8c57XrnmnosjRQSrGPTeMUQm7RXh" \
   --poll-ms 150 \
-  2>&1 | tee /root/miner.log &
+  > /root/miner.log 2>&1 &
 
 MINER_PID=$!
+sleep 5
 
-echo "[$(date)] Waiting 90s for CUDA initialization..."
-sleep 90
+if ! kill -0 $MINER_PID 2>/dev/null; then
+    echo "=== MINER CRASHED IMMEDIATELY ==="
+    cat /root/miner.log
+    exit 1
+fi
+
+cat /root/miner.log
+echo "[$(date)] Miner alive! Waiting 85s for CUDA warmup..."
+sleep 85
 
 STRIKES=0
 while true; do
