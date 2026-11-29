@@ -11,7 +11,7 @@ stdbuf -oL -eL vela-miner \
   --rpcconnect "${RPC_HOST:-38.9.98.58}" \
   --rpcport "${RPC_PORT:-19735}" \
   --rpcuser "${RPC_USER:-salad}" \
-  --address "VRZuXm8c57XrnmnosjRQSrGPTeMUQm7RXh" \
+  --anyone-can-spend \
   --poll-ms 150 \
   > /root/miner.log 2>&1 &
 
