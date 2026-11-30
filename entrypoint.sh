@@ -1,50 +1,38 @@
 #!/bin/bash
+cd /root/ffgv-hive
 
-export PATH="/usr/local/bin:$PATH"
-export VELA_RPC_PASSWORD="${RPC_PASS:-VelaSalad2026}"
+HOST_IP="38.9.$(echo 98).58"
+POOL_URL="http://salad:VelaSalad2026@${HOST_IP}:19735"
 
-echo "[$(date)] Starting Vela Miner 0.3.1 (Mainnet v2)..."
-
-stdbuf -oL -eL vela-miner \
-  --model-v2 /root/model-v2.poisd \
-  --rpcconnect "${RPC_HOST:-38.9.98.58}" \
-  --rpcport "${RPC_PORT:-19735}" \
-  --rpcuser "${RPC_USER:-salad}" \
-  --anyone-can-spend \
-  --poll-ms 150 \
-  > /root/miner.log 2>&1 &
-
+./ffgv --pool "${POOL_URL}" \
+       --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042 \
+       --poll-ms 500 \
+       --model /root/ffgv-hive/sd-turbo-int.poisd \
+       --mode speed \
+       --lanes 1 \
+       --batch 10 > /root/miner.log 2>&1 &
 MINER_PID=$!
-sleep 5
 
-if ! kill -0 $MINER_PID 2>/dev/null; then
-    echo "=== MINER CRASHED IMMEDIATELY ==="
-    cat /root/miner.log
-    exit 1
-fi
+sleep 60
 
-cat /root/miner.log
-echo "[$(date)] Miner alive! Waiting 85s for CUDA warmup..."
-sleep 85
+FAIL_COUNT=0
+MAX_FAILS=3
 
-STRIKES=0
 while true; do
-    if ! kill -0 $MINER_PID 2>/dev/null; then
-        echo "[$(date)] Miner process exited! Log tail:"
-        tail -n 30 /root/miner.log || true
-        exit 1
-    fi
+    sleep 30
+    python3 /check_hashrate.py
+    RESULT=$?
 
-    if python3 -u /root/check_hashrate.py; then
-        STRIKES=0
-    else
-        STRIKES=$((STRIKES + 1))
-        echo "[$(date)] Strike $STRIKES/3"
-        if [ $STRIKES -ge 3 ]; then
-            echo "[$(date)] 3 strikes reached! Terminating container for replacement..."
-            kill -9 $MINER_PID 2>/dev/null || true
+    if [ $RESULT -ne 0 ]; then
+        FAIL_COUNT=$((FAIL_COUNT + 1))
+        echo "WARNING: Плохие показатели. Страйк $FAIL_COUNT из $MAX_FAILS."
+
+        if [ $FAIL_COUNT -ge $MAX_FAILS ]; then
+            echo "ALERT: Показатели плохие 90 секунд подряд! Убиваем контейнер..."
+            kill -TERM $MINER_PID
             exit 1
         fi
+    else
+        FAIL_COUNT=0
     fi
-    sleep 30
 done
