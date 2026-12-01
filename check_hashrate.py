@@ -3,7 +3,7 @@ import re
 import sys
 
 LOG_FILE = "/root/miner.log"
-MIN_POWER = 75.0
+MIN_POWER = 70.0
 
 def get_uptime_sec():
     try:
@@ -34,7 +34,7 @@ def get_min_hashrate(gpu_name, uptime):
     if "3080 TI" in gpu_name:
         return 40.0 if warmup else 45.0
     if "3060 TI" in gpu_name:
-        return 32.5 if warmup else 34.0
+        return 29.5 if warmup else 32.0
     if "3070" in gpu_name:
         return 30.0 if warmup else 32.0
     return 25.0 if warmup else 27.0
