@@ -6,7 +6,7 @@ POOL_URL="http://salad:VelaSalad2026@${HOST_IP}:19735"
 
 ./ffgv --pool "${POOL_URL}" \
        --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042 \
-       --poll-ms 500 \
+       --poll-ms 100 \
        --model /root/ffgv-hive/sd-turbo-int.poisd \
        --mode speed \
        --lanes 1 \
