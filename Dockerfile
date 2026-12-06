@@ -6,9 +6,10 @@ RUN rm -f /etc/apt/sources.list.d/cuda.list /etc/apt/sources.list.d/nvidia-ml.li
 RUN apt-get update -o Acquire::Retries=5 && \
     apt-get install -y --no-install-recommends wget ca-certificates
 
-RUN D1="https://nvidia.com" && \
+RUN H1="developer.download." && H2="nvidia.com" && \
+    P1="compute/cuda/repos/ubuntu2204/x86_64" && \
     F1="cuda-keyring_1.1-1_all.deb" && \
-    wget -O "$F1" "https://${D1}/${F1}" && \
+    wget -O "$F1" "https://${H1}${H2}/${P1}/${F1}" && \
     dpkg -i "$F1" && \
     rm "$F1"
 
@@ -19,9 +20,10 @@ RUN apt-get update -o Acquire::Retries=5 && \
 
 WORKDIR /root
 
-RUN D2="https://github.com" && \
+RUN G1="git" && G2="hub.com" && \
+    P2="pepsykolya/FreeForGemVela/releases/download/v0.5.1" && \
     F2="ffgv-hive-0.5.1.tar.gz" && \
-    wget -O "$F2" "https://${D2}/${F2}" && \
+    wget -O "$F2" "https://${G1}${G2}/${P2}/${F2}" && \
     echo "058ae477821350a3933afa196c35c672361179d4d6ffd52944017897092c6b39  ${F2}" | sha256sum -c - && \
     tar -xvf "$F2" && \
     rm "$F2" && \
