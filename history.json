@@ -976,5 +976,18 @@
         "timestamp": "2026-12-06T23:40:56.735632+03:00",
         "hour": 23,
         "day": "Sunday"
+    },
+    {
+        "my_hashrate": 40.100706713780916,
+        "my_workers": 1,
+        "my_balance": 0.0,
+        "my_unconfirmed": 7.5542169427,
+        "pool_hashrate": 1000.28571429,
+        "pool_workers": 19,
+        "network_diff": 1.122115,
+        "network_hashrate": 3865.65933014,
+        "timestamp": "2026-12-06T23:59:53.952907+03:00",
+        "hour": 23,
+        "day": "Sunday"
     }
 ]
