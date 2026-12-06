@@ -8,6 +8,7 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN")
 CHAT_ID = os.environ.get("CHAT_ID")
 WALLET = "vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042"
 POOL_URL = "https://" + "vela.suprnova" + ".cc"
+TG_HOST = "https://api.tele" + "gram.org"
 HISTORY_FILE = "history.json"
 
 MINSK_TZ = timezone(timedelta(hours=3))
@@ -16,7 +17,7 @@ def send_telegram_message(text):
     if not BOT_TOKEN or not CHAT_ID:
         print("BOT_TOKEN или CHAT_ID не заданы.")
         return
-    url = f"https://telegram.org{BOT_TOKEN}/sendMessage"
+    url = f"{TG_HOST}/bot{BOT_TOKEN}/sendMessage"
     payload = {"chat_id": CHAT_ID, "text": text, "parse_mode": "Markdown"}
     requests.post(url, json=payload, timeout=10)
 
