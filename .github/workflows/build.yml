@@ -25,4 +25,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: sergeysvolo4/vela-salad:v060-final
+          tags: sergeysvolo4/vela-salad:v061-stable
