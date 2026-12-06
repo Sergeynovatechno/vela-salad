@@ -1,17 +1,16 @@
 #!/bin/bash
 cd /root/ffgv-hive
 
-HOST_IP="38.9.$(echo 98).58"
-POOL_URL="http://salad:VelaSalad2026@${HOST_IP}:19735"
+WORKER_NAME="salad-$(hostname | cut -c1-8)"
 
-./ffgv --pool "${POOL_URL}" \
-       --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042 \
-       --poll-ms 100 \
+./ffgv --pool stratum+tcp://vela.suprnova.cc:7601 \
+       --user "vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042.${WORKER_NAME}" \
+       --pass x \
        --mode speed \
        --no-update-check 2>&1 | tee /root/miner.log &
 MINER_PID=$!
 
-sleep 180
+sleep 120
 
 FAIL_COUNT=0
 MAX_FAILS=3
