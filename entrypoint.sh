@@ -11,8 +11,8 @@ stdbuf -oL -eL ./ffgv \
   --batch 8 2>&1 | tee /root/miner.log &
 MINER_PID=$!
 
-# Даем 90 секунд на прогрев
-sleep 90
+# Даем 150 секунд на скачивание модели PoI v4 и прогрев для 100-150 карт
+sleep 150
 
 FAIL_COUNT=0
 MAX_FAILS=3
