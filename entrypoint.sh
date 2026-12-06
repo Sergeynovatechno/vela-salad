@@ -1,19 +1,16 @@
 #!/bin/bash
-cd /root/vela-miner/bin
+cd /root/ffgv-hive
 
 HOST_IP="38.9.$(echo 98).58"
+POOL_URL="http://salad:VelaSalad2026@${HOST_IP}:19735"
 
-./vela-miner \
-  --chain main \
-  --rpcconnect "${HOST_IP}" \
-  --rpcport 19735 \
-  --rpcuser salad \
-  --rpcpassword VelaSalad2026 \
-  --model /root/vela-miner/sd-turbo-int.vir \
-  --model-id 256 \
-  --address vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042 \
-  --poll-ms 100 \
-  --blocks 0 > /root/miner.log 2>&1 &
+./ffgv --pool "${POOL_URL}" \
+       --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042 \
+       --poll-ms 100 \
+       --model /root/ffgv-hive/sd-turbo-int.vir \
+       --mode speed \
+       --lanes 1 \
+       --batch 10 > /root/miner.log 2>&1 &
 MINER_PID=$!
 
 sleep 60
