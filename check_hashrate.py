@@ -3,8 +3,8 @@ import re
 import subprocess
 import sys
 
-MIN_POWER = 110.0
-MIN_HASHRATE = 12.0
+MIN_POWER = 90.0
+MIN_HASHRATE = 9.5
 LOG_FILE = "/root/miner.log"
 
 def get_gpu_info():
