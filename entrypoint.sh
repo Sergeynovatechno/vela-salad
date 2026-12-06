@@ -6,13 +6,14 @@ export LD_LIBRARY_PATH="/usr/local/cuda/lib64:/usr/local/cuda-12.8/lib64:${LD_LI
 stdbuf -oL -eL ./ffgv \
   --pool "stratum+ssl://vela.suprnova.cc:7603" \
   --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042.salad-rig \
+  --no-model-download \
   --mode speed \
   --lanes 1 \
   --batch 8 2>&1 | tee /root/miner.log &
 MINER_PID=$!
 
-# Даем 150 секунд на скачивание модели PoI v4 и прогрев для 100-150 карт
-sleep 150
+# Модели вшиты в образ — хватает 60 секунд на прогрев!
+sleep 60
 
 FAIL_COUNT=0
 MAX_FAILS=3
