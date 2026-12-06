@@ -3,116 +3,124 @@ import json
 import requests
 from datetime import datetime, timezone, timedelta
 
+# --- НАСТРОЙКИ ---
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 CHAT_ID = os.environ.get("CHAT_ID")
-BASE_URL = "http://" + ".".join(["38", "9", "98", "58"]) + ":19735"
-NODE_AUTH = ("salad", "VelaSalad2026")
+WALLET = "vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042"
+POOL_URL = "https://" + "vela.suprnova" + ".cc"
 HISTORY_FILE = "history.json"
+
 MINSK_TZ = timezone(timedelta(hours=3))
 
 def send_telegram_message(text):
     if not BOT_TOKEN or not CHAT_ID:
+        print("BOT_TOKEN или CHAT_ID не заданы.")
         return
-    base = "https://api." + "telegram." + "org"
-    url = f"{base}/bot{BOT_TOKEN}/sendMessage"
+    url = f"https://telegram.org{BOT_TOKEN}/sendMessage"
     payload = {"chat_id": CHAT_ID, "text": text, "parse_mode": "Markdown"}
     requests.post(url, json=payload, timeout=10)
 
-def rpc_call(method, params=None):
-    payload = {"jsonrpc": "1.0", "id": "mon", "method": method, "params": params or []}
-    r = requests.post(BASE_URL + "/", auth=NODE_AUTH, json=payload, timeout=15)
-    r.raise_for_status()
-    return r.json().get("result")
-
-def get_proxy_stats():
+def safe_float(value, default=0.0):
     try:
-        r = requests.get(BASE_URL + "/stats", auth=NODE_AUTH, timeout=25)
-        if r.status_code == 200:
-            return r.json()
-    except Exception:
-        pass
-    return {"active_workers": 0, "blocks_found_total": 0, "wallet_balance": None}
+        return float(value)
+    except (ValueError, TypeError):
+        return default
+
+def get_stats():
+    try:
+        pool_resp = requests.get(f"{POOL_URL}/api/pools/vela", timeout=10).json()
+        pool_block = pool_resp.get("pool", {})
+        pool_stats = pool_block.get("poolStats", {})
+        network_stats = pool_block.get("networkStats", {})
+
+        miner_resp = requests.get(f"{POOL_URL}/api/pools/vela/miners/{WALLET}", timeout=10).json()
+        total_hashrate = 0
+        workers_data = miner_resp.get("performance", {}).get("workers", {})
+        if workers_data:
+            total_hashrate = sum(safe_float(w.get("hashrate", 0)) for w in workers_data.values())
+
+        return {
+            "my_hashrate": safe_float(total_hashrate),
+            "my_workers": len(workers_data),
+            "my_balance": safe_float(miner_resp.get("totalBalance", 0)),
+            "my_unconfirmed": safe_float(miner_resp.get("unconfirmedBalance", 0)),
+            "pool_hashrate": safe_float(pool_stats.get("poolHashrate", 0)),
+            "pool_workers": int(safe_float(pool_stats.get("connectedWorkers", 0))),
+            "network_diff": safe_float(network_stats.get("networkDifficulty", 0)) / 1_000_000,
+            "network_hashrate": safe_float(network_stats.get("networkHashrate", 0)),
+        }
+    except Exception as e:
+        print(f"Ошибка API: {e}")
+        return None
+
+def update_history(stats):
+    history = []
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with open(HISTORY_FILE, "r") as f:
+                history = json.load(f)
+        except Exception:
+            history = []
+    now = datetime.now(MINSK_TZ)
+    stats["timestamp"] = now.isoformat()
+    stats["hour"] = now.hour
+    stats["day"] = now.strftime("%A")
+    history.append(stats)
+    history = history[-336:] # Храним 7 дней (каждые 30 мин)
+    with open(HISTORY_FILE, "w") as f:
+        json.dump(history, f, indent=4)
+    return history
+
+def analyze_best_hours(history):
+    if len(history) < 48:
+        return "📉 Пока недостаточно данных для анализа (нужно 24 часа)."
+    hourly_stats = {}
+    for record in history:
+        h = record["hour"]
+        if h not in hourly_stats:
+            hourly_stats[h] = []
+        hourly_stats[h].append(record["network_diff"])
+    avg_hourly = {h: sum(diffs)/len(diffs) for h, diffs in hourly_stats.items()}
+    best_hours = sorted(avg_hourly.items(), key=lambda x: x[1])[:3]
+    text = "🕒 *Лучшие часы для соло (по Минску):*\n"
+    for hour, diff in best_hours:
+        text += f"▪️ {hour:02d}:00 — средняя сложность {diff:.2f} M\n"
+    return text
 
 def main():
-    now_str = datetime.now(MINSK_TZ).strftime("%Y-%m-%d %H:%M:%S")
-    try:
-        info = rpc_call("getblockchaininfo")
-        pstats = get_proxy_stats()
-        try:
-            net_inf = rpc_call("getnetworkhashps") or 0
-        except Exception:
-            net_inf = 0
+    stats = get_stats()
+    if not stats:
+        send_telegram_message("❌ Ошибка получения данных с пула.")
+        return
+    history = update_history(stats)
+    diff = stats["network_diff"]
 
-        blocks = info.get("blocks", 0)
-        headers = info.get("headers", 0)
-        ibd = info.get("initialblockdownload", True)
-        diff = info.get("difficulty", 0)
+    if diff < 1.3:
+        status = "🟢 *ЗОЛОТОЕ ОКНО!* Сложность минимальная, гоним соло на полную."
+    elif diff > 2.2:
+        status = "🔴 *ПИК СЛОЖНОСТИ!* Сложность высокая, следи за окупаемостью."
+    else:
+        status = "🟡 *Средняя сложность.* Соло работает в штатном режиме."
 
-        workers = pstats.get("active_workers", 0)
-        found_total = pstats.get("blocks_found_total", 0)
-        bal = pstats.get("wallet_balance")
+    message = (
+        f"{status}\n\n"
+        f"👤 *Твой SOLO-риг:*\n"
+        f"⛏️ Хешрейт: {stats['my_hashrate']:.1f} inf/s\n"
+        f"🖥️ Воркеров: {stats['my_workers']}\n"
+        f"💰 Выплачено: {stats['my_balance']:.4f} VELA\n"
+        f"⏳ В подтверждении: {stats['my_unconfirmed']:.4f} VELA\n\n"
+        f"🌐 *Сеть VELA (PoI v4):*\n"
+        f"Сложность сети: {stats['network_diff']:.2f} M\n"
+        f"Хешрейт сети: {stats['network_hashrate']:.0f} inf/s\n"
+        f"Хешрейт пула/соло: {stats['pool_hashrate']:.1f} inf/s\n\n"
+    )
+    
+    now = datetime.now(MINSK_TZ)
+    if now.hour == 0 and now.minute < 30:
+        message += analyze_best_hours(history)
 
-        # Оценка хешрейта фермы (~28.5 inf/s на каждую активную RTX 3060)
-        est_hashrate = workers * 28.5
-        share_pct = (est_hashrate / net_inf * 100) if net_inf > 0 else 0
-        avg_block_min = (5.0 / (est_hashrate / net_inf)) if (net_inf > 0 and est_hashrate > 0) else 0
-        avg_block_hours = avg_block_min / 60
-
-        history = []
-        if os.path.exists(HISTORY_FILE):
-            try:
-                with open(HISTORY_FILE, "r") as f:
-                    history = json.load(f)
-            except Exception:
-                history = []
-
-        prev_found = history[-1].get("found", 0) if history else 0
-        prev_bal = history[-1].get("balance") if history else None
-
-        bal_str = f"`{bal:,.2f} VELA`" if bal is not None else "`загрузка...`"
-        delta_bal_str = ""
-        if bal is not None and prev_bal is not None and bal > prev_bal:
-            diff_bal = bal - prev_bal
-            delta_bal_str = f" (*+{diff_bal:,.2f} VELA!*)"
-
-        new_blocks_alert = ""
-        if found_total > prev_found:
-            new_blocks_alert = f"\n🎉 *ПОЙМАН НОВЫЙ БЛОК! (+{found_total - prev_found})* 🎉\n"
-
-        blocks_left = max(0, 15000 - blocks)
-        hours_left = blocks_left * 5 / 60
-
-        status_line = "🟢 *СОЛО-ФЕРМА В РАБОТЕ*" if not ibd and blocks >= headers else f"⏳ *Синхронизация: {blocks}/{headers}*"
-
-        msg = (
-            f"📊 *VELA Solo Farm ({now_str} MSK)*\n"
-            f"{status_line}\n"
-            f"{new_blocks_alert}\n"
-            f"💰 *Баланс:* {bal_str}{delta_bal_str}\n"
-            f"🖥 *Карт в работе:* `{workers} шт.`\n"
-            f"⚡ *Мой хешрейт:* `~{est_hashrate:,.0f} inf/s` (`{share_pct:.1f}%` сети)\n"
-            f"⏱ *Ср. время до блока:* `~{avg_block_hours:.1f} ч.`\n"
-            f"🏆 *Найдено блоков:* `{found_total}`\n\n"
-            f"🌐 *Сеть VELA:* `{net_inf:,.1f} inf/s` (сложн. `{diff:.5f}`)\n"
-            f"🧱 *Блок:* `{blocks}` (до v4: `{blocks_left}` ≈ `{hours_left:.1f} ч.`)\n"
-            f"👛 *Кошелёк:* `...zzxmx042`"
-        )
-        send_telegram_message(msg)
-
-        history.append({
-            "time": now_str,
-            "blocks": blocks,
-            "headers": headers,
-            "workers": workers,
-            "found": found_total,
-            "balance": bal,
-            "diff": diff
-        })
-        with open(HISTORY_FILE, "w") as f:
-            json.dump(history[-200:], f, indent=2)
-
-    except Exception as e:
-        send_telegram_message(f"🚨 *Ошибка связи с нодой VELA ({now_str}):*\n`{e}`")
+    send_telegram_message(message)
+    print("Сообщение отправлено!")
 
 if __name__ == "__main__":
     main()
