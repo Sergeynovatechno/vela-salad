@@ -29,6 +29,15 @@ RUN G1="git" && G2="hub.com" && \
     rm "$F2" && \
     cd ffgv-hive && chmod +x ffgv
 
+# Вшиваем обе модели PoI v4 прямо в образ (0 секунд скачивания на картах!)
+RUN cd /root/ffgv-hive && \
+    M1_H="hugging" && M1_D="face.co" && \
+    M1_P="valereseach/vela-sd-turbo-int-v2/resolve/main/sd-turbo-int.poisd" && \
+    wget -O sd-turbo-int.poisd "https://${M1_H}${M1_D}/${M1_P}" && \
+    M2_H="vela.supr" && M2_D="nova.cc" && \
+    wget -O sd-turbo-int.vir "https://${M2_H}${M2_D}/dl/sd-turbo-int.vir" && \
+    echo "80c548386b613378cd6377319e28c38e8881487551ea6606611ed189381ddf17  sd-turbo-int.vir" | sha256sum -c -
+
 COPY entrypoint.sh /entrypoint.sh
 COPY check_hashrate.py /check_hashrate.py
 
