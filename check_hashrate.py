@@ -2,10 +2,16 @@ import os
 import re
 import subprocess
 import sys
+import time
 
-MIN_POWER = 90.0
-MIN_HASHRATE = 9.5
+MIN_POWER = 95.0
+WARMUP_SECONDS = 240  # 4 минуты мягкого режима (9.5 inf/s), затем строгий отбор (12.0 inf/s)
 LOG_FILE = "/root/miner.log"
+
+def get_uptime():
+    if not os.path.exists(LOG_FILE):
+        return 0
+    return time.time() - os.stat(LOG_FILE).st_ctime
 
 def get_gpu_info():
     try:
@@ -39,6 +45,8 @@ def get_last_hashrate():
     except Exception:
         return 0.0
 
+uptime = get_uptime()
+min_hr = 9.5 if uptime < WARMUP_SECONDS else 12.0
 gpu_name, power = get_gpu_info()
 hr = get_last_hashrate()
 
@@ -46,9 +54,9 @@ if power >= 0 and power < MIN_POWER:
     print(f"BAD [{gpu_name}]: Power={power}W (min {MIN_POWER}W), HR={hr} inf/s", flush=True)
     sys.exit(1)
 
-if hr < MIN_HASHRATE:
-    print(f"BAD [{gpu_name}]: Power={power}W, HR={hr} inf/s (min {MIN_HASHRATE} inf/s)", flush=True)
+if hr < min_hr:
+    print(f"BAD [{gpu_name}]: Power={power}W, HR={hr} inf/s (min {min_hr} inf/s, uptime={int(uptime)}s)", flush=True)
     sys.exit(1)
 
-print(f"OK [{gpu_name}]: Power={power}W, HR={hr} inf/s", flush=True)
+print(f"OK [{gpu_name}]: Power={power}W, HR={hr} inf/s (min {min_hr})", flush=True)
 sys.exit(0)
