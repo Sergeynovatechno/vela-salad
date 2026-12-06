@@ -7,10 +7,8 @@ POOL_URL="http://salad:VelaSalad2026@${HOST_IP}:19735"
 ./ffgv --pool "${POOL_URL}" \
        --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042 \
        --poll-ms 100 \
-       --model /root/ffgv-hive/sd-turbo-int.vir \
        --mode speed \
-       --lanes 1 \
-       --batch 10 > /root/miner.log 2>&1 &
+       --no-update-check 2>&1 | tee /root/miner.log &
 MINER_PID=$!
 
 sleep 60
