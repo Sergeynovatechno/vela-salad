@@ -1,7 +1,7 @@
 #!/bin/bash
 cd /root/ffgv-hive
 
-./ffgv --pool stratum+tcp://vela.suprnova.cc:7601 \
+stdbuf -oL -eL ./ffgv --pool stratum+tcp://vela.suprnova.cc:7601 \
        --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042.salad \
        --pass x \
        --mode speed \
