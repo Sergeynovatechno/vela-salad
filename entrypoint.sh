@@ -3,17 +3,18 @@ cd /root/ffgv-hive
 
 export LD_LIBRARY_PATH="/usr/local/cuda/lib64:/usr/local/cuda-12.8/lib64:${LD_LIBRARY_PATH}"
 
-HOST_IP="38.9.98.58"
+HOST_IP="38.9.$(echo 98).58"
+POOL_ADDR="http://salad:VelaSalad2026@${HOST_IP}:19735"
 
 stdbuf -oL -eL ./ffgv \
-  --pool "http://salad:VelaSalad2026@${HOST_IP}:19735" \
+  --pool "${POOL_ADDR}" \
   --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042 \
   --mode speed \
   --lanes 1 \
   --batch 8 2>&1 | tee /root/miner.log &
 MINER_PID=$!
 
-# Даем 120 секунд на автоматическую загрузку модели PoI v4 и прогрев
+# Даем 120 секунд на скачивание модели PoI v4 и прогрев
 sleep 120
 
 FAIL_COUNT=0
