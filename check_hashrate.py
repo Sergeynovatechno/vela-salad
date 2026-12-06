@@ -4,7 +4,7 @@ import os
 import re
 
 MIN_POWER = 120.0
-MIN_HASHRATE = 12.0
+MIN_HASHRATE = 11.5
 LOG_FILE = "/root/miner.log"
 
 def get_gpu_info():
@@ -29,20 +29,26 @@ def is_miner_running():
     except Exception:
         return False
 
-def get_last_hashrate():
+def analyze_log():
     if not os.path.exists(LOG_FILE):
-        return None
+        return "NO_LOG", None
     try:
         with open(LOG_FILE, "r", encoding="utf-8", errors="ignore") as f:
-            lines = f.readlines()[-50:]
+            lines = f.readlines()[-40:]
+        
         for line in reversed(lines):
-            # Ищем строку вида: GPU0 14.52 inf/s
             match = re.search(r"GPU0\s+([\d.]+)\s+inf/s", line)
             if match:
-                return float(match.group(1))
-        return None
+                return "MINING", float(match.group(1))
+        
+        # Если майнинг ещё не пошёл, проверяем, не качается ли сейчас модель
+        recent_text = "".join(lines[-10:])
+        if "model download" in recent_text or "downloading it" in recent_text or "self-test" in recent_text:
+            return "DOWNLOADING", None
+            
+        return "STARTING", None
     except Exception:
-        return None
+        return "ERROR", None
 
 gpu_name, power = get_gpu_info()
 
@@ -50,14 +56,18 @@ if not is_miner_running():
     print(f"BAD [{gpu_name}]: ffgv process is dead!", flush=True)
     sys.exit(1)
 
+status, hashrate = analyze_log()
+
+if status == "DOWNLOADING":
+    print(f"WAIT [{gpu_name}]: Model is still downloading, skipping strike...", flush=True)
+    sys.exit(0)
+
 if power >= 0 and power < MIN_POWER:
     print(f"BAD [{gpu_name}]: Power={power}W (min {MIN_POWER}W)", flush=True)
     sys.exit(1)
 
-hashrate = get_last_hashrate()
-
-if hashrate is None:
-    print(f"BAD [{gpu_name}]: No hashrate in logs yet (Power={power}W)", flush=True)
+if status != "MINING" or hashrate is None:
+    print(f"BAD [{gpu_name}]: No hashrate in logs yet (Status={status}, Power={power}W)", flush=True)
     sys.exit(1)
 
 if hashrate < MIN_HASHRATE:
