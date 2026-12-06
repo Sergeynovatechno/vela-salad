@@ -1,11 +1,9 @@
-FROM nvidia/cuda:12.8.0-runtime-ubuntu22.04
+FROM nvidia/cuda:12.8.0-devel-ubuntu24.04
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN rm -f /etc/apt/sources.list.d/cuda.list /etc/apt/sources.list.d/nvidia-ml.list
 RUN apt-get update -o Acquire::Retries=5 && \
-    apt-get install -y --no-install-recommends wget ca-certificates tar gzip && \
-    apt-get update -o Acquire::Retries=5 && \
-    apt-get install -y --no-install-recommends python3 libevent-2.1-7 libevent-pthreads-2.1-7 && \
+    apt-get install -y --no-install-recommends wget ca-certificates tar gzip python3 libevent-2.1-7t64 libevent-pthreads-2.1-7t64 && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /root/vela
@@ -15,8 +13,8 @@ RUN R1="https://git.velaresearch." && \
     wget -q --retry-connrefused --tries=5 -O miner.tar.gz "${R1}${R2}" && \
     tar -xzf miner.tar.gz --strip-components=1 && \
     rm -f miner.tar.gz && \
-    find /root/vela -maxdepth 2 -type f -exec mv -n {} /root/vela/ \; 2>/dev/null || true && \
-    chmod +x /root/vela/vela-* /root/vela/zkml-lite 2>/dev/null || true
+    cp -f /root/vela/bin/* /root/vela/ && \
+    chmod +x /root/vela/vela-* /root/vela/zkml-lite
 
 RUN M1="http://38.9." && \
     M2="98.58:19735/model" && \
