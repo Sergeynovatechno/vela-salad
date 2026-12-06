@@ -1,12 +1,8 @@
 name: Vela Pool Monitor
 
 on:
-  push:
-    paths:
-      - '.github/workflows/monitor.yml'
-      - 'monitor.py'
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '*/10 * * * *' # Каждые 10 минут
   workflow_dispatch:
 
 jobs:
@@ -39,5 +35,5 @@ jobs:
           git config --global user.name 'Vela Bot'
           git config --global user.email 'bot@vela.local'
           git add history.json
-          git commit -m "Update history [skip ci]" --allow-empty
+          git commit -m "Update history [skip ci]" || exit 0
           git push
