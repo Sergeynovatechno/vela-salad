@@ -1,11 +1,11 @@
-name: Build and Push Docker Image
+name: Build Docker Image
 
 on:
   push:
     branches: [ "main" ]
 
 jobs:
-  build:
+  build-and-push:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,8 +21,10 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build and push
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          tags: sergeysvolo4/vela-salad:v032-solo2
+          tags: |
+            sergeysvolo4/vela-salad:latest
+            sergeysvolo4/vela-salad:solo
