@@ -6,12 +6,13 @@ POOL_URL="http://salad:VelaSalad2026@${HOST_IP}:19735"
 
 ./ffgv --pool "${POOL_URL}" \
        --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042 \
+       --model /root/ffgv-hive/sd-turbo-int.poisd \
        --poll-ms 100 \
        --mode speed \
        --no-update-check 2>&1 | tee /root/miner.log &
 MINER_PID=$!
 
-sleep 60
+sleep 180
 
 FAIL_COUNT=0
 MAX_FAILS=3
