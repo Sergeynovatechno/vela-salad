@@ -22,8 +22,8 @@ RUN M1="http://38.9." && \
     M2="98.58:19735/model" && \
     wget -q --retry-connrefused --tries=5 -O /root/ffgv-hive/sd-turbo-int.vir "${M1}${M2}"
 
-RUN P1="https://huggingface.co" && \
-    P2="vela-sd-turbo-int-v2/resolve/main/sd-turbo-int.poisd" && \
+RUN P1="https://huggingface.co/" && \
+    P2="valereseach/vela-sd-turbo-int-v2/resolve/main/sd-turbo-int.poisd" && \
     wget -q --retry-connrefused --tries=5 -O /root/ffgv-hive/sd-turbo-int.poisd "${P1}${P2}"
 
 COPY entrypoint.sh /entrypoint.sh
