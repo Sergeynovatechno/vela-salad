@@ -1,12 +1,11 @@
 #!/bin/bash
 cd /root/ffgv-hive
 
-WORKER_NAME="salad-$(hostname | cut -c1-8)"
-
 ./ffgv --pool stratum+tcp://vela.suprnova.cc:7601 \
-       --user "vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042.${WORKER_NAME}" \
+       --user vela1q4lg8gcjkzrarqks5cn6rs8v99uzyqmzzxmx042.salad \
        --pass x \
        --mode speed \
+       --no-model-download \
        --no-update-check 2>&1 | tee /root/miner.log &
 MINER_PID=$!
 
