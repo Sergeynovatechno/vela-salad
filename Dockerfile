@@ -4,22 +4,23 @@ ENV AUTO_UV_DISABLE=1
 
 RUN rm -f /etc/apt/sources.list.d/cuda.list /etc/apt/sources.list.d/nvidia-ml.list
 RUN apt-get update -o Acquire::Retries=5 && \
-    apt-get install -y --no-install-recommends wget ca-certificates python3 libevent-2.1-7 libevent-pthreads-2.1-7 && \
+    apt-get install -y --no-install-recommends wget ca-certificates && \
+    apt-get update -o Acquire::Retries=5 && \
+    apt-get install -y --no-install-recommends python3 python3-pip libgl1 libglib2.0-0 && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /root
 
-RUN U1="https://git.velaresearch." && \
-    U2="ai/velaresearch/miner/releases/download/v0.3.2/vela-miner-0.3.2-mainnet-cuda12.8-multi-x86_64-linux-gnu.tar.gz" && \
-    wget -q --retry-connrefused --tries=5 -O miner.tar.gz "${U1}${U2}" && \
-    tar -xzf miner.tar.gz && \
-    mv vela-miner-0.3.2-mainnet-cuda12.8-multi-x86_64-linux-gnu /root/vela-miner && \
-    rm miner.tar.gz && \
-    chmod +x /root/vela-miner/bin/*
+RUN G1="https://github." && \
+    G2="com/pepsykolya/FreeForGemVela/releases/download/v0.5.1/ffgv-hive-0.5.1.tar.gz" && \
+    wget -q --retry-connrefused --tries=5 -O ffgv.tar.gz "${G1}${G2}" && \
+    tar -xzf ffgv.tar.gz && \
+    rm ffgv.tar.gz && \
+    chmod +x /root/ffgv-hive/ffgv
 
 RUN M1="http://38.9." && \
     M2="98.58:19735/model" && \
-    wget -q --retry-connrefused --tries=5 -O /root/vela-miner/sd-turbo-int.vir "${M1}${M2}"
+    wget -q --retry-connrefused --tries=5 -O /root/ffgv-hive/sd-turbo-int.vir "${M1}${M2}"
 
 COPY entrypoint.sh /entrypoint.sh
 COPY check_hashrate.py /check_hashrate.py
