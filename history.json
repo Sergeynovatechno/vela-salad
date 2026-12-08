@@ -1043,5 +1043,23 @@
         "timestamp": "2026-12-08T04:28:51.567393+03:00",
         "hour": 4,
         "day": "Tuesday"
+    },
+    {
+        "my_hashrate": 46.1033324722294,
+        "my_workers": 2,
+        "my_balance": 571.1866185274,
+        "my_unconfirmed": 89.5383582824,
+        "my_paid": 571.1866185274,
+        "payouts_count": 100,
+        "last_payout_amount": 0.2649308218,
+        "last_payout_tx": "None",
+        "exp_balance": null,
+        "pool_hashrate": 1160.48474576,
+        "pool_workers": 20,
+        "network_diff": 1.244937,
+        "network_hashrate": 4392.60335196,
+        "timestamp": "2026-12-08T15:15:57.251216+03:00",
+        "hour": 15,
+        "day": "Tuesday"
     }
 ]
